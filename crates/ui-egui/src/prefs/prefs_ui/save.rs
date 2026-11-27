@@ -41,7 +41,8 @@ pub fn tick(app: &mut PhotocraftApp, ctx: &egui::Context, now: Instant) {
         app.prefs_rt.gpu_style = Some(style);
     }
     autosave(app, now);
-    if let Some(at) = [save_at, app.autosave.deadline()].into_iter().flatten().min() {
+    crate::file_autosave::tick(app, now);
+    if let Some(at) = [save_at, app.autosave.deadline(), app.file_autosave.deadline()].into_iter().flatten().min() {
         ctx.request_repaint_after(at.saturating_duration_since(now));
     }
     #[cfg(not(target_arch = "wasm32"))]
@@ -116,7 +117,7 @@ fn save_failed(app: &mut PhotocraftApp, error: &str) {
     let template = "Couldn't save preferences: {error}. Retrying…";
     app.ui.status = crate::i18n::fmt(tl!(template), &[("error", error)]);
     app.ui.status_error = true;
-    let lines = vec![error.to_string(), "PhotoCraft keeps retrying; until a save succeeds, preference changes are lost when it closes.".into()];
+    let lines = vec![error.to_string(), "Hexcraft keeps retrying; until a save succeeds, preference changes are lost when it closes.".into()];
     crate::notices::post(app, SAVE_FAILED_TITLE, lines, craft::theme::variant::Tone::Bad, None);
 }
 

@@ -1,0 +1,36 @@
+[package]
+name = "hexcraft-android"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Hexcraft for Android: the desktop interface on a phone or tablet, built as a NativeActivity"
+publish = false
+
+# The entry point Android's NativeActivity loads (`android_main`) has to be an exported, unmangled
+# symbol, which the workspace's `unsafe_code = "forbid"` refuses; this crate keeps the workspace's
+# other lints and allows only that one attribute (see `src/lib.rs`).
+[lints.rust]
+unsafe_code = "deny"
+
+[lib]
+name = "hexcraft"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+photocraft-doc = { workspace = true }
+photocraft-raster = { workspace = true }
+photocraft-io = { workspace = true }
+photocraft-format = { workspace = true }
+photocraft-engine = { workspace = true }
+photocraft-ui-egui = { workspace = true }
+craft = { workspace = true, features = ["ui"] }
+eframe = { workspace = true, features = ["wgpu"] }
+egui = { workspace = true }
+log = { workspace = true }
+
+[target.'cfg(target_os = "android")'.dependencies]
+eframe = { workspace = true, features = ["wgpu", "android-native-activity"] }
+android_logger = "0.15"
+# The NativeActivity handle `android_main` receives; the workspace patch points this at the same
+# winit fork eframe uses. Pinned exactly, as in apps/photocraft.
+winit = { version = "=0.30.13", default-features = false, features = ["android-native-activity"] }

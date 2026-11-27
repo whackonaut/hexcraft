@@ -1,6 +1,6 @@
 //! Filter › Camera Raw Filter: thin delegation to [`craft_develop::camera_raw`].
 //!
-//! PhotoCraft keeps its [`craft::imaging::raw::RawDevelopSettings`] (`CameraRaw`) type at the
+//! Hexcraft keeps its [`craft::imaging::raw::RawDevelopSettings`] (`CameraRaw`) type at the
 //! public boundary for UI/command/GPU callers and converts to [`craft_develop::camera_raw::CameraRaw`]
 //! before delegating all CPU math, tone mapping, spatial filters, and per-pixel parameter packing
 //! to `craft_develop::camera_raw`.

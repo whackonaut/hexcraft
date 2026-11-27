@@ -350,6 +350,9 @@ opt-level = 3
 # Keep the complete egui family and native event bridge on reviewed fork commits.
 
 [patch.crates-io]
+# rfd with an Android backend that shows nothing (vendor/rfd/src/backend/android.rs), so the
+# file dialogs build for Hexcraft's APK; desktop builds are unchanged.
+rfd = { path = "vendor/rfd" }
 krilla = { git = "https://github.com/storytold/craft-libs", rev = "a46af76c7c74dd8dd375d694baaef00d5ae836a2" }
 hayro = { git = "https://github.com/storytold/craft-libs", rev = "a46af76c7c74dd8dd375d694baaef00d5ae836a2" }
 hayro-interpret = { git = "https://github.com/storytold/craft-libs", rev = "a46af76c7c74dd8dd375d694baaef00d5ae836a2" }

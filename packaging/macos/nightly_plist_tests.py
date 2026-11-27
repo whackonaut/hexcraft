@@ -42,9 +42,9 @@ class NightlyMetadata(unittest.TestCase):
             self.assertNotIn(key, rendered)
         self.assertNotEqual(rendered["CFBundleIdentifier"], stable["CFBundleIdentifier"])
         self.assertEqual(rendered["CFBundleIdentifier"], "ai.storyteller.photocraft.nightly")
-        self.assertEqual(rendered["CFBundleExecutable"], "PhotoCraft")
-        self.assertEqual(rendered["PhotoCraftVersion"], VERSION)
-        self.assertEqual(rendered["PhotoCraftBuildCommit"], COMMIT)
+        self.assertEqual(rendered["CFBundleExecutable"], "Hexcraft")
+        self.assertEqual(rendered["HexcraftVersion"], VERSION)
+        self.assertEqual(rendered["HexcraftBuildCommit"], COMMIT)
         self.assertTrue(VERSION.startswith(rendered["CFBundleVersion"] + "-nightly."))
         for key in ("LSMinimumSystemVersion", "CFBundleLocalizations", "NSHighResolutionCapable", "NSHumanReadableCopyright"):
             self.assertEqual(rendered[key], stable[key])
@@ -69,8 +69,8 @@ class NightlyMetadata(unittest.TestCase):
         with mock.patch.object(sys, "argv", argv):
             runpy.run_path(str(helper), run_name="__main__")
         result = plistlib.loads(self.output.read_bytes())
-        self.assertEqual(result["PhotoCraftVersion"], VERSION)
-        self.assertEqual(result["PhotoCraftBuildCommit"], COMMIT)
+        self.assertEqual(result["HexcraftVersion"], VERSION)
+        self.assertEqual(result["HexcraftBuildCommit"], COMMIT)
         self.assertEqual(self.template.read_bytes(), self.original)
 
     def test_template_alias_or_nonfile_refuses_before_output(self):
@@ -195,7 +195,7 @@ class NightlyMetadata(unittest.TestCase):
             with mock.patch.object(POLICY.OwnedBuildRoot, "_parent", swap_after_parent_open):
                 POLICY.write_plist(self.template, destination, VERSION, COMMIT)
             self.assertFalse((Path(external) / "Info.plist").exists())
-            self.assertEqual(plistlib.loads((retained / "Info.plist").read_bytes())["PhotoCraftVersion"], VERSION)
+            self.assertEqual(plistlib.loads((retained / "Info.plist").read_bytes())["HexcraftVersion"], VERSION)
 
 
 if __name__ == "__main__":

@@ -84,7 +84,7 @@ use toolbar::color_chips;
 pub use toolbar::toolbar;
 
 /// Photoshop's Shift+Alt letter position of blend mode `m`; `None` for the modes without a letter (Darker Color,
-/// Lighter Color, Subtract, Divide) and for PhotoCraft's own extra modes.
+/// Lighter Color, Subtract, Divide) and for Hexcraft's own extra modes.
 pub(crate) fn blend_shortcut(m: BlendMode) -> Option<BlendShortcut> {
     Some(match m {
         BlendMode::Normal => BlendShortcut::Normal,

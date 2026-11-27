@@ -26,7 +26,7 @@ SPEC.loader.exec_module(PLIST)
 COMMIT = "b" * 40
 VERSION = "0.23.1-nightly.20261123.4567.1.g" + COMMIT[:12]
 ASSET = f"photocraft-{VERSION}-macos-aarch64-nightly.zip"
-APP = "PhotoCraft Nightly.app"
+APP = "Hexcraft Nightly.app"
 TEAM = "ABCDE12345"
 IDENTITY = "0123456789ABCDEF0123456789ABCDEF01234567"
 SECRETS = {
@@ -164,8 +164,8 @@ class Fixture:
         app = stage / APP
         (app / "Contents/MacOS").mkdir(parents=True)
         (app / "Contents/Resources").mkdir()
-        exe = app / "Contents/MacOS/PhotoCraft"
-        exe.write_text(gui or f"#!/bin/sh\ntouch {self.ran}\necho 'PhotoCraft {version} (nightly-v1)'\n")
+        exe = app / "Contents/MacOS/Hexcraft"
+        exe.write_text(gui or f"#!/bin/sh\ntouch {self.ran}\necho 'Hexcraft {version} (nightly-v1)'\n")
         exe.chmod(0o755)
         (app / "Contents/Resources/photocraft-nightly.icns").write_bytes(b"generated icon")
         rendered = PLIST.render((HERE / "Info.plist.in").read_bytes(), version, COMMIT)
@@ -276,7 +276,7 @@ class Sign(unittest.TestCase):
         self.assertFalse(self.f.ran.exists(), "the payload must never run in the signing step")
         self.assertEqual(self.f.input.read_bytes(), self.unsigned)
         signs = [call for call in calls if call[0] == "codesign" and "--sign" in call]
-        self.assertEqual([Path(call[-1]).name for call in signs], ["PhotoCraft", APP], "inside-out: executable, then bundle")
+        self.assertEqual([Path(call[-1]).name for call in signs], ["Hexcraft", APP], "inside-out: executable, then bundle")
         for call in signs:
             for flag in ("--force", "--timestamp", "runtime", str(HERE / "entitlements.plist"), IDENTITY):
                 self.assertIn(flag, call)
@@ -295,7 +295,7 @@ class Sign(unittest.TestCase):
             self.assertIn(f"{APP}/Contents/CodeResources", names, "stapled ticket inside the bundle")
             self.assertIn(f"{APP}/Contents/_CodeSignature/CodeResources", names)
             self.assertTrue(all(name.startswith(APP) for name in names))
-            mode = z.getinfo(f"{APP}/Contents/MacOS/PhotoCraft").external_attr >> 16
+            mode = z.getinfo(f"{APP}/Contents/MacOS/Hexcraft").external_attr >> 16
             self.assertTrue(mode & stat.S_IXUSR)
 
     def test_every_signing_and_notarization_secret_is_required(self):
@@ -362,14 +362,14 @@ class Verify(unittest.TestCase):
         return self.f.run("nightly-verify.sh", "--input", self.f.input, *args, **{name: None for name in SECRETS}, **env)
 
     def test_asks_the_gui_its_version_with_an_empty_environment(self):
-        self.f.bundle(gui=f"#!/bin/sh\n[ -z \"$INHERITED\" ] || exit 9\necho 'PhotoCraft {VERSION} (nightly-v1)'\n")
+        self.f.bundle(gui=f"#!/bin/sh\n[ -z \"$INHERITED\" ] || exit 9\necho 'Hexcraft {VERSION} (nightly-v1)'\n")
         result = self.verify("--expect", "unsigned", INHERITED="generated")
         self.assertEqual(result.returncode, 0, result.stdout)
-        self.f.bundle(gui="#!/bin/sh\necho 'PhotoCraft 0.23.1 (stable)'\n")
+        self.f.bundle(gui="#!/bin/sh\necho 'Hexcraft 0.23.1 (stable)'\n")
         self.assertNotEqual(self.verify("--expect", "unsigned").returncode, 0)
 
     def test_the_launcher_profile_form_must_answer_promptly_and_cleanly(self):
-        answer = f"echo 'PhotoCraft {VERSION} (nightly-v1)'"
+        answer = f"echo 'Hexcraft {VERSION} (nightly-v1)'"
         # The shared producer smoke's exact form, with a fresh profile directory.
         exact = ('#!/bin/sh\nif [ "$1" = --launch-profile ]; then\n'
                  '  [ "$#" = 5 ] && [ "$2" = nightly-v1 ] && [ "$3" = --profile-root ] && [ -d "$4" ] && [ "$5" = --version ] || exit 7\n'

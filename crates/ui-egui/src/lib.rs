@@ -1,4 +1,4 @@
-//! PhotoCraft's first UI shell, built on egui/eframe.
+//! Hexcraft's first UI shell, built on egui/eframe.
 //!
 //! This crate is deliberately thin. Every action goes through
 //! [`photocraft_engine::Session::execute`], and all UI state lives in [`state::UiState`] (plain
@@ -9,12 +9,17 @@
 #![recursion_limit = "256"]
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
-/// PhotoCraft as craft-update knows it, with its 128 px icon and accent colour: the update
+/// Hexcraft as craft-update knows it, with its 128 px icon and accent colour: the update
 /// prompt shows both, and an AppImage's menu entry gets the icon.
 #[cfg(not(target_arch = "wasm32"))]
 pub const UPDATE_APP: craft::update::app::App = craft::update::app::App {
     icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.photocraft.png")),
-    accent: Some([0x2f, 0x7b, 0xf5]),
+    accent: Some([0x8f, 0x3c, 0xf5]),
+    name: "Hexcraft",
+    tagline: "Image editing",
+    // Updates come only from the Hexcraft fork's releases, never from upstream PhotoCraft's.
+    repo: "whackonaut/hexcraft",
+    developer: "whackonaut",
     ..craft::update::suite::PHOTOCRAFT
 };
 
@@ -38,6 +43,7 @@ pub mod frame_stages;
 pub mod gpu_memo;
 pub mod gpu_status;
 mod history_keys;
+mod file_autosave;
 pub mod home_recent_ui;
 pub mod i18n;
 mod icon_data;
@@ -643,6 +649,8 @@ pub struct PhotocraftApp {
     pub workspaces: craft::ui::contract::Tracked<workspace_ui::Workspaces>,
     /// Autosave timing and its retry state (`prefs_ui`).
     pub(crate) autosave: craft::platform::autosave::Autosave,
+    /// The three-minute write-back of documents to their own files (`file_autosave`).
+    pub(crate) file_autosave: file_autosave::FileAutosave,
     /// GPU canvas renderer, when running on the wgpu backend (see [`Self::set_wgpu`]). Dropped
     /// for the rest of the session when the device is lost (see `gpu_status`).
     gpu: Option<gpu_canvas::GpuCanvas>,

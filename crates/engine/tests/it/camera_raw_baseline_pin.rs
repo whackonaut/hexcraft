@@ -201,7 +201,7 @@ fn reopened_camera_raw_smart_filter_keeps_legacy_close_curve_knots() {
     use photocraft_geom::Affine;
     use photocraft_raster::Surface;
 
-    // Original synthetic neutral ramp, saved as real embedded PhotoCraft content.
+    // Original synthetic neutral ramp, saved as real embedded Hexcraft content.
     let size = Size::new(5, 3);
     let mut inner = Document::new("Gray ramp", size, ColorMode::Rgb, SampleType::U16);
     let mut ramp = Surface::new(inner.pixel_format());

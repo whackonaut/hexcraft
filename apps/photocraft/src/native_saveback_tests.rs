@@ -11,7 +11,7 @@ use std::process::{Command, Stdio};
 use std::sync::{Arc, mpsc};
 use std::time::{Duration, Instant};
 
-/// Exercise the real CLI's same-format Save, the native watcher and PhotoCraft's transaction.
+/// Exercise the real CLI's same-format Save, the native watcher and Hexcraft's transaction.
 #[test]
 #[ignore = "set VECTORCRAFT_TEST_EDITOR and optionally PHOTO_NATIVE_LOGO_PSD/PHOTO_NATIVE_CONTAINER"]
 #[allow(clippy::cognitive_complexity, reason = "one opt-in walk through a real editor, step by step")]

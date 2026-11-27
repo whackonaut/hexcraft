@@ -113,7 +113,7 @@ fn color_param(color: &SwatchColor, converter: Option<&CmykConverter>) -> Value 
 /// Runs one edit the panel resolved.
 pub(crate) fn apply_edit(app: &mut PhotocraftApp, edit: SwatchEdit) {
     match edit {
-        // PhotoCraft's swatches hold colours: the panel offers no gradient, pattern or None swatch to add.
+        // Hexcraft's swatches hold colours: the panel offers no gradient, pattern or None swatch to add.
         SwatchEdit::Add { group, name, paint: SwatchPaint::Color(color), .. } => new_swatch(app, group, name, &color),
         SwatchEdit::NewGroup { name, .. } => new_group(app, name),
         SwatchEdit::Rename { swatch, name, .. } => {

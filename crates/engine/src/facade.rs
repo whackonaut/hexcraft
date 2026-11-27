@@ -1,4 +1,4 @@
-//! The PhotoCraft engine for apps: [`photocraft_engine_core`] and the engine crates built on it,
+//! The Hexcraft engine for apps: [`photocraft_engine_core`] and the engine crates built on it,
 //! re-exported at the paths the engine has always had, with every engine command installed.
 //!
 //! Commands run through one registry per process, which a process installs before its first

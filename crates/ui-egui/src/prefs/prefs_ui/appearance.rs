@@ -122,7 +122,31 @@ pub(super) fn sync_display_scale(app: &PhotocraftApp, ctx: &egui::Context) {
 pub(crate) fn interface_zoom(pref: prefs::UiScale, ctx: &egui::Context) -> f32 {
     let native = ctx.native_pixels_per_point();
     let native_scale = native.filter(|v| v.is_finite() && *v > 0.0).unwrap_or(1.0);
-    display_scale(pref, native) / native_scale
+    let scale = display_scale(pref, native);
+    // A phone or tablet shows the desktop layout: at most the scale that fits a desktop-sized
+    // room on the screen.
+    #[cfg(target_os = "android")]
+    let scale = {
+        let pixels = ctx.input(|i| i.viewport_rect().size()) * ctx.pixels_per_point();
+        scale.min(desktop_fit(pixels.x, pixels.y))
+    };
+    scale / native_scale
+}
+
+/// The room, in points, the desktop layout needs on a phone or tablet: its panels, the options bar
+/// and a canvas between them.
+#[cfg(any(target_os = "android", test))]
+const DESKTOP_ROOM: (f32, f32) = (1180.0, 660.0);
+
+/// The pixels per point that fit [`DESKTOP_ROOM`] on a `width` × `height` pixel screen, held either
+/// way up: the long side gets the long room. Never below 0.5, so text stays readable on the smallest
+/// screens.
+#[cfg(any(target_os = "android", test))]
+pub(crate) fn desktop_fit(width: f32, height: f32) -> f32 {
+    let (long, short) = if width >= height { (width, height) } else { (height, width) };
+    let (room_long, room_short) = DESKTOP_ROOM;
+    let fit = (long / room_long).min(short / room_short);
+    if fit.is_finite() && fit > 0.0 { fit.max(0.5) } else { 1.0 }
 }
 
 /// Interface › Show Tooltips and Tools › Show Tooltips (either one off hides them): egui never

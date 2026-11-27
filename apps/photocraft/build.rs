@@ -56,10 +56,10 @@ fn main() {
     }
     let mut res = winresource::WindowsResource::new();
     res.set_icon(build_channel::windows_icon_path(nightly))
-        .set("ProductName", if nightly { "PhotoCraft Nightly" } else { "PhotoCraft" })
-        .set("FileDescription", if nightly { "PhotoCraft Nightly image editor" } else { "PhotoCraft image editor" })
+        .set("ProductName", if nightly { "Hexcraft Nightly" } else { "Hexcraft" })
+        .set("FileDescription", if nightly { "Hexcraft Nightly image editor" } else { "Hexcraft image editor" })
         .set("CompanyName", "Learning Machines LLC")
-        .set("LegalCopyright", "Copyright (c) the PhotoCraft authors. MIT OR Apache-2.0.")
+        .set("LegalCopyright", "Copyright (c) the Hexcraft authors. MIT OR Apache-2.0.")
         .set("OriginalFilename", "photocraft.exe")
         .set("InternalName", "photocraft");
     if nightly {

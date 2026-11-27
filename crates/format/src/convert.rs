@@ -156,7 +156,7 @@ fn layer_m(l: &Layer, sink: &mut dyn Sink) -> LayerM {
             path: s.path.clone(),
             stroke: s.stroke.clone(),
             use_aligned_rendering: s.use_aligned_rendering,
-            // Older PhotoCraft versions cannot deserialize ArrowLine.
+            // Older Hexcraft versions cannot deserialize ArrowLine.
             // The saved path preserves the arrow's visual appearance.
             live: match &s.live {
                 Some(photocraft_doc::LiveShape::ArrowLine { .. } | photocraft_doc::LiveShape::Triangle { .. }) => None,

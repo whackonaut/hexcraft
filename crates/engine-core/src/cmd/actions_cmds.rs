@@ -963,7 +963,7 @@ fn toggle(s: &mut Session, p: &Value) -> Result<Value> {
     Ok(result)
 }
 
-/// Prefix of the shortcut keys PhotoCraft files of the Actions library commands era stored per
+/// Prefix of the shortcut keys Hexcraft files of the Actions library commands era stored per
 /// action id (`actions.playById:<id>`); [`name_id_shortcuts`] moves them to names on load.
 const PLAY_BY_ID_PREFIX: &str = "actions.playById:";
 
@@ -991,7 +991,7 @@ fn id_names(ids: &[(String, String)]) -> std::collections::HashMap<&str, &str> {
     ids.iter().map(|(id, name)| (id.as_str(), name.as_str())).collect()
 }
 
-/// Names are the list's only identity: the calls a loaded PhotoCraft file made by stored action id
+/// Names are the list's only identity: the calls a loaded Hexcraft file made by stored action id
 /// (`actionId`, a Conditional's `thenActionId` / `elseActionId`) name the action
 /// [`ActionList::load`] gave that id (`ids`: stored id, name) instead. A call whose id no action
 /// has keeps the name it carried.
@@ -1025,7 +1025,7 @@ pub(crate) fn name_id_calls(list: &mut ActionList, ids: &[(String, String)]) {
     }
 }
 
-/// The `actions.playById:<id>` shortcut keys (primary and alternate) of a loaded PhotoCraft file's
+/// The `actions.playById:<id>` shortcut keys (primary and alternate) of a loaded Hexcraft file's
 /// actions become `actions.play:<name>`, with the names [`ActionList::load`] gave the ids; a key
 /// whose id no action has goes.
 pub(crate) fn name_id_shortcuts(s: &mut Session, ids: &[(String, String)]) {

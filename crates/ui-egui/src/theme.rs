@@ -24,12 +24,12 @@ use egui::{Color32, CornerRadius, FontData, FontFamily, FontId, Stroke, TextStyl
 use photocraft_engine::prefs::UiFontSize;
 use std::sync::Arc;
 
-/// PhotoCraft's own palettes: the suite themes it draws itself, each in the mode it has one for.
+/// Hexcraft's own palettes: the suite themes it draws itself, each in the mode it has one for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Palette {
     /// Photoshop-style Spectrum dark: flat charcoal panels, tab strips, blue accents (darkest brightness).
     Pro,
-    /// Photoshop's default (second) interface brightness: #535353 panels, #282828 canvas (default).
+    /// Hexcraft, the default: violet-black surfaces with purple and yellow accents.
     ProMedium,
     /// Photoshop's third interface brightness: #B8B8B8 panels (#2661).
     ProLightGray,
@@ -96,7 +96,7 @@ impl Palette {
     fn label(self) -> &'static str {
         match self {
             Palette::Pro => "Pro (Dark)",
-            Palette::ProMedium => "Pro (Medium Gray)",
+            Palette::ProMedium => "Hexcraft",
             Palette::ProLightGray => "Pro (Light Gray)",
             Palette::ProLight => "Pro (Light)",
             Palette::Studio => "Studio (Dark)",
@@ -112,18 +112,18 @@ impl Palette {
         }
     }
 
-    /// The Light Theme row of the Appearance settings, in PhotoCraft's order.
+    /// The Light Theme row of the Appearance settings, in Hexcraft's order.
     const LIGHT_ROW: [Palette; 7] =
         [Palette::ProLight, Palette::ProLightGray, Palette::StudioLight, Palette::Classic, Palette::Adwaita, Palette::BreezeLight, Palette::SoftLight];
 
-    /// The Dark Theme row, in PhotoCraft's order.
+    /// The Dark Theme row, in Hexcraft's order.
     const DARK_ROW: [Palette; 7] =
         [Palette::ProMedium, Palette::Pro, Palette::Studio, Palette::SolarizedDark, Palette::AdwaitaDark, Palette::BreezeDark, Palette::SoftDark];
 
     /// Photoshop's four interface brightnesses, darkest first.
     const BRIGHTNESSES: [Palette; 4] = [Palette::Pro, Palette::ProMedium, Palette::ProLightGray, Palette::ProLight];
 
-    /// The palette that draws suite theme `id` in the dark or light mode, if PhotoCraft has one.
+    /// The palette that draws suite theme `id` in the dark or light mode, if Hexcraft has one.
     fn of(id: &ThemeId, dark: bool) -> Option<Palette> {
         Palette::ALL.into_iter().find(|p| p.theme() == (id.as_str(), dark))
     }
@@ -133,15 +133,15 @@ impl Palette {
     }
 }
 
-/// The theme on screen: a suite theme in the mode shown, with the tokens PhotoCraft draws it with.
-/// The themes PhotoCraft has palettes for (see [`AppTheme::all`]) keep them; any other suite theme
+/// The theme on screen: a suite theme in the mode shown, with the tokens Hexcraft draws it with.
+/// The themes Hexcraft has palettes for (see [`AppTheme::all`]) keep them; any other suite theme
 /// (a library theme, `craft.graphite`) takes its tokens from craft-theme's resolved tokens.
 #[derive(Clone, Debug)]
 pub struct AppTheme {
     id: ThemeId,
     tokens: Tokens,
     /// The definition the tokens were resolved from, which the runtime resolves its own from;
-    /// `None` for a theme shown with PhotoCraft's palette.
+    /// `None` for a theme shown with Hexcraft's palette.
     library: Option<Arc<ThemeDef>>,
 }
 
@@ -186,7 +186,7 @@ palette_themes! {
 }
 
 impl AppTheme {
-    /// The themes PhotoCraft has palettes for, in the order of its Appearance settings.
+    /// The themes Hexcraft has palettes for, in the order of its Appearance settings.
     pub fn all() -> [AppTheme; 14] {
         Palette::ALL.map(AppTheme::from)
     }
@@ -206,7 +206,7 @@ impl AppTheme {
         Palette::BRIGHTNESSES.map(AppTheme::from)
     }
 
-    /// PhotoCraft's palette for suite theme `id` in the dark or light mode, if it has one.
+    /// Hexcraft's palette for suite theme `id` in the dark or light mode, if it has one.
     pub fn palette(id: &ThemeId, dark: bool) -> Option<Self> {
         Palette::of(id, dark).map(Self::from)
     }
@@ -216,7 +216,7 @@ impl AppTheme {
         AppTheme { id: def.id.clone(), tokens: Tokens::from_resolved(&resolved.tokens, dark), library: Some(def) }
     }
 
-    /// The name PhotoCraft's Appearance settings give a theme it has a palette for.
+    /// The name Hexcraft's Appearance settings give a theme it has a palette for.
     pub fn palette_label(id: &str, dark: bool) -> Option<&'static str> {
         Palette::ALL.into_iter().find(|p| p.theme() == (id, dark)).map(Palette::label)
     }
@@ -225,7 +225,7 @@ impl AppTheme {
         &self.id
     }
 
-    /// The suite definition of a theme PhotoCraft has no palette for.
+    /// The suite definition of a theme Hexcraft has no palette for.
     pub fn library(&self) -> Option<&Arc<ThemeDef>> {
         self.library.as_ref()
     }
@@ -247,6 +247,29 @@ impl AppTheme {
     #[cfg(test)]
     pub(crate) fn command(&self) -> craft::ui::runtime::commands::CommandRef {
         craft::menu::ThemeChoice::theme(self.id.clone(), self.is_dark()).command()
+    }
+}
+
+/// Hexcraft's suite theme: the definition the runtime draws its own widgets (menus, dialogs, fields) with
+/// in place of the built-in `craft.artcraft`, so they match the Hexcraft palette above.
+const HEXCRAFT_THEME: &[u8] = include_bytes!("../../../assets/theme/hexcraft.json");
+
+/// The parsed Hexcraft definition, `None` if the embedded file is invalid (a test rules that out).
+pub(crate) fn hexcraft_def() -> Option<Arc<ThemeDef>> {
+    static DEF: std::sync::LazyLock<Option<Arc<ThemeDef>>> = std::sync::LazyLock::new(|| match craft::theme::format::parse(HEXCRAFT_THEME) {
+        Ok(file) => Some(Arc::new(file.theme)),
+        Err(e) => {
+            log::warn!("hexcraft theme: {e:?}");
+            None
+        }
+    });
+    DEF.clone()
+}
+
+impl AppTheme {
+    /// Whether this is the Hexcraft palette, which the runtime draws with [`hexcraft_def`].
+    pub(crate) fn is_hexcraft(&self) -> bool {
+        self.library.is_none() && self.id.as_str() == "craft.artcraft" && self.tokens.dark
     }
 }
 
@@ -306,7 +329,7 @@ pub struct Tokens {
 }
 
 impl Tokens {
-    /// The tokens PhotoCraft draws a suite theme with when it has no palette for it: craft-theme's
+    /// The tokens Hexcraft draws a suite theme with when it has no palette for it: craft-theme's
     /// resolved colours and radii, in the Studio layout.
     fn from_resolved(t: &craft::theme::Tokens, dark: bool) -> Self {
         let c = |token: ColorToken| {
@@ -357,24 +380,36 @@ impl Tokens {
     fn for_palette(kind: Palette) -> Self {
         match kind {
             // Sampled from Photoshop 2026's default brightness (raw display values).
+            // Hexcraft: deep violet-black surfaces with the hat's purple and yellow as accents.
             Palette::ProMedium => Tokens {
                 dark: kind.is_dark(),
-                chrome: Color32::from_rgb(83, 83, 83),
-                dock: Color32::from_rgb(66, 66, 66),
-                card: Color32::from_rgb(83, 83, 83),
-                card_border: Color32::from_rgb(66, 66, 66),
-                field: Color32::from_rgb(69, 69, 69),
-                field_border: Color32::from_rgb(104, 104, 104),
-                hover: Color32::from_rgb(98, 98, 98),
-                pressed: Color32::from_rgb(112, 112, 112),
-                text: Color32::from_rgb(238, 238, 238),
-                text_dim: Color32::from_rgb(212, 212, 212),
-                text_faint: Color32::from_rgb(160, 160, 160),
-                icon: Color32::from_rgb(226, 226, 226),
-                accent_soft: Color32::from_rgb(110, 110, 110),
-                separator: Color32::from_rgb(62, 62, 62),
-                tab_strip: Color32::from_rgb(74, 74, 74),
-                row_selected: Color32::from_rgb(107, 107, 107),
+                chrome: Color32::from_rgb(0x1c, 0x16, 0x26),
+                canvas: Color32::from_rgb(0x10, 0x0c, 0x17),
+                dock: Color32::from_rgb(0x17, 0x12, 0x1f),
+                card: Color32::from_rgb(0x21, 0x1a, 0x2d),
+                card_border: Color32::from_rgb(0x2e, 0x24, 0x40),
+                field: Color32::from_rgb(0x15, 0x0f, 0x1d),
+                field_border: Color32::from_rgb(0x5a, 0x47, 0x80),
+                hover: Color32::from_rgb(0x2f, 0x24, 0x43),
+                pressed: Color32::from_rgb(0x3c, 0x2d, 0x57),
+                text: Color32::from_rgb(0xf1, 0xec, 0xf8),
+                text_dim: Color32::from_rgb(0xcb, 0xbf, 0xdd),
+                text_faint: Color32::from_rgb(0x9a, 0x8d, 0xb0),
+                icon: Color32::from_rgb(0xe4, 0xdb, 0xf2),
+                accent: Color32::from_rgb(0x8f, 0x3c, 0xf5),
+                accent_soft: Color32::from_rgb(0x3b, 0x25, 0x60),
+                accent_border: Color32::from_rgb(0xff, 0xd6, 0x0a),
+                accent_text: Color32::from_rgb(0xff, 0xd6, 0x0a),
+                separator: Color32::from_rgb(0x2a, 0x21, 0x39),
+                shadow: Color32::from_black_alpha(170),
+                primary_bg: Color32::from_rgb(0x8f, 0x3c, 0xf5),
+                primary_text: Color32::WHITE,
+                danger: Color32::from_rgb(0xff, 0x6b, 0x81),
+                warning: Color32::from_rgb(0xff, 0xd6, 0x0a),
+                tab_strip: Color32::from_rgb(0x14, 0x10, 0x1c),
+                row_selected: Color32::from_rgb(0x4c, 0x2d, 0x80),
+                histogram_bg: Color32::from_rgb(0x10, 0x0c, 0x17),
+                scrim: Color32::from_rgba_unmultiplied(8, 4, 14, 140),
                 ..Tokens::for_palette(Palette::Pro)
             },
             // Photoshop's medium-light brightness: #B8B8B8 panels, dark text, a mid-grey canvas.
@@ -957,7 +992,7 @@ pub fn install_fonts(ctx: &egui::Context) {
     install_font_stack(ctx, &fonts);
 }
 
-/// PhotoCraft's faces as the craft framework's font stack: Inter for the interface with its
+/// Hexcraft's faces as the craft framework's font stack: Inter for the interface with its
 /// `medium` and `semibold` families, JetBrains Mono for numbers. The framework puts egui's default
 /// faces after them, for symbols Inter lacks, and orders the craft-fonts faces this build embeds
 /// (`cjk_fonts::craft_faces`) by `ui_language`. A web build's served faces and their fetcher come
@@ -1223,7 +1258,7 @@ pub fn apply(ctx: &egui::Context, theme: &AppTheme) {
         s.spacing.scroll = scroll;
         s.spacing.tooltip_width = 280.0;
     });
-    // egui selects its style branch using OS appearance, independently of PhotoCraft's fixed
+    // egui selects its style branch using OS appearance, independently of Hexcraft's fixed
     // Dark/Light mode or platform appearance service. Both branches need the selected palette.
     let style = ctx.global_style();
     ctx.set_style_of(egui::Theme::Light, Arc::clone(&style));

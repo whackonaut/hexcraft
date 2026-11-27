@@ -14,8 +14,8 @@ struct Language {
 }
 
 /// `cargo xtask i18n-report` (the last `cargo xtask ci` step): per registered language, how many
-/// of PhotoCraft's English UI strings have a translation in the craft-i18n checkout
-/// `CRAFT_I18N_DIR` names, looked up as the app does (the `craft-i18n` crate: PhotoCraft's rows
+/// of Hexcraft's English UI strings have a translation in the craft-i18n checkout
+/// `CRAFT_I18N_DIR` names, looked up as the app does (the `craft-i18n` crate: Hexcraft's rows
 /// over the shared ones, a region falling back to its language), the strings it lacks, and how
 /// many rows are kept in English (a translation that is the English text itself). It never fails
 /// on a missing translation: that string shows in English, and translators fill it in craft-i18n.
@@ -698,7 +698,7 @@ mod tests {
                 "AI apps such as Claude can open, edit and save documents in this window while ArtCraft Launcher › Settings › AI agents › Let AI agents use Craft apps is on. Only programs on this computer can connect."
             );
             tl!(
-                "PhotoCraft found your keyboard shortcut set {set} from another image editor on this computer: {n} of its shortcuts differ from PhotoCraft's. Import it?"
+                "Hexcraft found your keyboard shortcut set {set} from another image editor on this computer: {n} of its shortcuts differ from Hexcraft's. Import it?"
             );
         "#;
         let expected: BTreeSet<Key> = quoted_strings(source).into_iter().map(|source| Key { context: String::new(), source }).collect();

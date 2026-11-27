@@ -662,7 +662,7 @@ pub static CATALOG: &[(&[&str], &str, Option<&str>, &str)] = &[
     (&["View", "Proof Setup"], "---", None, "---"),
     (&["View", "Proof Setup"], "Color Blindness - Protanopia-type", None, "view.proofSetup.colorBlindnessProtanopia"),
     (&["View", "Proof Setup"], "Color Blindness - Deuteranopia-type", None, "view.proofSetup.colorBlindnessDeuteranopia"),
-    (&["View"], "Proof Colors", Some("Cmd+Y"), "view.proofColors"),
+    (&["View"], "Proof Colors", None, "view.proofColors"),
     (&["View"], "Gamut Warning", Some("Cmd+Shift+Y"), "view.gamutWarning"),
     (&["View"], "---", None, "---"),
     (&["View", "Pixel Aspect Ratio"], "Custom Pixel Aspect Ratio…", None, "view.pixelAspectRatio.custom"),

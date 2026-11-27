@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # App-owned GUI-only Nightly for Apple silicon, compile step only (no signing material):
 #
-#   $DIST/photocraft-<version>-macos-aarch64-nightly.zip   PhotoCraft Nightly.app, unsigned
+#   $DIST/photocraft-<version>-macos-aarch64-nightly.zip   Hexcraft Nightly.app, unsigned
 #
 # Usage: packaging/macos/nightly.sh --arch aarch64
 #
@@ -34,8 +34,8 @@ nightly_compile_gui
 
 APP="$NIGHTLY_WORK/stage/$MAC_NIGHTLY_APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$NIGHTLY_GUI" "$APP/Contents/MacOS/PhotoCraft"
-chmod 755 "$APP/Contents/MacOS/PhotoCraft"
+cp "$NIGHTLY_GUI" "$APP/Contents/MacOS/Hexcraft"
+chmod 755 "$APP/Contents/MacOS/Hexcraft"
 cp "$ROOT/assets/app-icon/photocraft-nightly.icns" "$APP/Contents/Resources/photocraft-nightly.icns"
 nightly_copy_notices "$APP/Contents/Resources"
 # The private mktemp cwd is the helper authority root: stage the template inside it.

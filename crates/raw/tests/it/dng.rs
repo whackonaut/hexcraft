@@ -1281,7 +1281,7 @@ fn adjusted_crop_and_omitted_gain_table_notices_survive_development() {
     check(&spec, Rect::new(3, 2, 11, 8), false, true);
 }
 
-/// Compare PhotoCraft's `develop_sensor` output converted from encoded ProPhoto RGB (D50, gamma 1.8)
+/// Compare Hexcraft's `develop_sensor` output converted from encoded ProPhoto RGB (D50, gamma 1.8)
 /// into unclipped linear Rec.709/D65 against `craft_develop::sensor` at the same stage.
 #[test]
 fn raw_open_matches_craft_develop_in_unclipped_linear_rec709_d65() {

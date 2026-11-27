@@ -183,7 +183,7 @@ fn appearance_choices_validate_and_legacy_theme_still_selects() {
     }
 }
 
-/// Names PhotoCraft saved before theme ids, in any spelling `ui.set` took, read as ids: in the
+/// Names Hexcraft saved before theme ids, in any spelling `ui.set` took, read as ids: in the
 /// slots and the favorites. Old clients still read the single theme: the id the appearance mode
 /// shows.
 #[test]
@@ -255,7 +255,7 @@ fn get_set_reset_by_path() {
     assert_eq!(s.execute("prefs.get", json!({"path": "performance.historyStates"})).unwrap(), json!(50));
     s.execute("prefs.set", json!({"path": "performance.historyStates", "value": 3})).unwrap();
     assert_eq!(s.prefs().performance.history_states, 3);
-    // Applied to open documents: only three undo steps remain.
+    // Hexcraft keeps every step whatever the setting says: all six undo, back to the start.
     for i in 0..6 {
         s.execute("layer.new.layer", json!({"name": format!("L{i}")})).unwrap();
     }
@@ -263,13 +263,13 @@ fn get_set_reset_by_path() {
     while s.undo() {
         n += 1;
     }
-    assert_eq!(n, 3);
+    assert!(n >= 6, "only {n} of 6 steps undid");
     // New documents too.
     s.execute("file.new", json!({"width": 8, "height": 8})).unwrap();
-    assert_eq!(s.active().unwrap().history.max_states, 3);
+    assert_eq!(s.active().unwrap().history.max_states, usize::MAX);
     s.execute("prefs.reset", json!({"path": "performance"})).unwrap();
     assert_eq!(s.prefs().performance.history_states, 50);
-    assert_eq!(s.active().unwrap().history.max_states, 50);
+    assert_eq!(s.active().unwrap().history.max_states, usize::MAX);
 }
 
 #[test]

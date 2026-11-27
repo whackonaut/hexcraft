@@ -1,4 +1,4 @@
-//! The Home screen: the framework start page with PhotoCraft's recent files, links and drop hint, and the Home rule
+//! The Home screen: the framework start page with Hexcraft's recent files, links and drop hint, and the Home rule
 //! the options bar's button, the rail's Home link and `window.home` share.
 
 use craft::behavior::IconId;
@@ -7,6 +7,9 @@ use craft::ui::runtime::env::Label;
 use craft::ui::shell::{StartAction, StartLink, StartScreen};
 
 use super::PhotocraftApp;
+
+/// The side of the Hexcraft logo above the recent files, in points.
+const HERO_SIDE: f32 = 176.0;
 
 /// Recent files listed on the Home screen.
 const HOME_RECENT: usize = 11;
@@ -31,6 +34,7 @@ pub(super) fn start_screen(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
         StartScreen::new(Bind::bound(&mut view), Bind::bound(&mut sort), &recent)
             .thumbnails(&thumbs, &source)
             .links(&links[..])
+            .section(craft::ui::shell::StartPlace::BeforeRecent, |ui, _| crate::panels::brand::hero(ui, HERO_SIDE))
             .home_layout(Label::from(crate::native_menu::APP_NAME), &footer[..])
             .max_recent(HOME_RECENT)
             .card_zoom(HOME_CARD_ZOOM)
@@ -76,14 +80,9 @@ fn links() -> [StartLink; 2] {
     ]
 }
 
-/// The community pages, at the bottom of the Home rail.
-fn footer_links() -> [StartLink; 3] {
-    [
-        StartLink::url(tl!("Website"), Some(IconId::new("link")), crate::links::APP_PAGE),
-        // A speech bubble and a chain link, as the rail showed before the framework move (#15449).
-        StartLink::url(tl!("Discord"), Some(IconId::new("note")), crate::links::DISCORD),
-        StartLink::url(tl!("GitHub"), Some(IconId::new("link_layers")), crate::links::GITHUB),
-    ]
+/// The project page, at the bottom of the Home rail.
+fn footer_links() -> [StartLink; 1] {
+    [StartLink::url(tl!("GitHub"), Some(IconId::new("link_layers")), crate::links::GITHUB)]
 }
 
 /// Shows Home over the open documents, or leaves it for them: the rule of the options bar's Home button, the Home

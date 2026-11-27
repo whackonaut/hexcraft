@@ -170,7 +170,7 @@ impl Default for ColorSettings {
             blend_text_gamma_on: true,
             spot_dot_gain: photocraft_compose::multichannel::SPOT_DOT_GAIN,
             monitor_profile: "auto".into(),
-            // PhotoCraft's defaults match none of the named setups.
+            // Hexcraft's defaults match none of the named setups.
             preset: CUSTOM_SETTINGS.into(),
         }
     }
@@ -202,7 +202,7 @@ const MONITOR_COLOR: &str = "Monitor Color";
 /// The RGB entry of "Monitor Color": the monitor profile (see [`ColorState::monitor_rgb_for`]).
 const MONITOR_RGB: &str = "monitor";
 
-/// What one named setup sets. Spaces PhotoCraft doesn't ship stand in for the closest built-in:
+/// What one named setup sets. Spaces Hexcraft doesn't ship stand in for the closest built-in:
 /// the wide-gamut RGB is `adobe-rgb-compat`; Coated FOGRA39 is `coated-fogra39`, every other
 /// press (SWOP, Japan Color, Japan Web Coated (Ad), US Newsprint) the generic `coated-cmyk`
 /// (#3499); Dot Gain 15 % and 25 % gray the Dot Gain 20 %-compatible gray. Spot dot gains are exact.
@@ -1713,7 +1713,7 @@ pub fn specs() -> Vec<CommandSpec> {
             proof_setup,
             false
         ),
-        spec!("view.proofColors", "Proof Colors", ["View"], r##"{"on":bool=toggle}"##, has_doc, proof_colors, false, "Cmd+Y"),
+        spec!("view.proofColors", "Proof Colors", ["View"], r##"{"on":bool=toggle}"##, has_doc, proof_colors, false),
         spec!(
             "view.gamutWarning",
             "Gamut Warning",
