@@ -19,13 +19,14 @@
     <application
         android:label="Hexcraft"
         android:icon="@mipmap/ic_launcher"
-        android:hasCode="false"
+        android:hasCode="true"
         android:requestLegacyExternalStorage="true"
         android:extractNativeLibs="true"
         android:largeHeap="true"
         android:resizeableActivity="true">
         <activity
-            android:name="android.app.NativeActivity"
+            android:name="net.wildnaturegames.hexcraft.HexcraftActivity"
+            android:launchMode="singleTask"
             android:exported="true"
             android:label="Hexcraft"
             android:screenOrientation="sensorLandscape"
@@ -36,6 +37,33 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Open with and Edit: lets Android offer Hexcraft, and keep it as the default, for images. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <action android:name="android.intent.action.EDIT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <action android:name="android.intent.action.EDIT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="image/vnd.adobe.photoshop" />
+                <data android:mimeType="application/x-photoshop" />
+                <data android:mimeType="application/photoshop" />
+                <data android:mimeType="application/psd" />
+            </intent-filter>
+            <!-- Share an image to Hexcraft. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
             </intent-filter>
         </activity>
     </application>

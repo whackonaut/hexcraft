@@ -92,21 +92,76 @@ fn recovery_services(dir: Option<PathBuf>) -> Services {
     }
 }
 
-/// The file service with every pick answered by the in-app chooser: Android has no native panel
-/// a native-code app can show.
-struct InAppFiles(craft::dialogs::service::FileService);
+/// Opens that Android's document picker answers: the shell (`crate::Shell`) shows the picker for
+/// the one asked for and puts the answer here.
+#[derive(Default)]
+pub struct Picks {
+    next: u64,
+    /// The open pick waiting for the document picker.
+    pub wanted: Option<(craft::host::PickId, craft::host::PickRequest)>,
+    answers: Vec<(craft::host::PickId, craft::host::Picked)>,
+}
+
+/// Ticket numbers for the picks [`Picks`] answers, far from the file service's own.
+const PICKER_TICKETS: u64 = 1 << 60;
+
+impl Picks {
+    /// Answers the wanted pick with `picked`.
+    pub fn answer(&mut self, picked: craft::host::Picked) {
+        if let Some((id, _)) = self.wanted.take() {
+            self.answers.push((id, picked));
+        }
+    }
+}
+
+pub type SharedPicks = Arc<std::sync::Mutex<Picks>>;
+
+fn lock(picks: &SharedPicks) -> std::sync::MutexGuard<'_, Picks> {
+    picks.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+/// The file service on Android: Open picks go to Android's own document picker (through
+/// [`Picks`]); Save and folder picks to the in-app chooser, as Android has no native panel a
+/// native-code app can show for them.
+struct InAppFiles(craft::dialogs::service::FileService, SharedPicks);
 
 impl craft::host::Files for InAppFiles {
     fn pick(&self, request: craft::host::PickRequest) -> craft::host::PickId {
+        if matches!(request.kind, craft::host::PickKind::Open | craft::host::PickKind::OpenMany) {
+            let mut picks = lock(&self.1);
+            picks.next += 1;
+            let id = craft::host::PickId(PICKER_TICKETS + picks.next);
+            if let Some((old, _)) = picks.wanted.take() {
+                picks.answers.push((old, craft::host::Picked::Cancelled));
+            }
+            picks.wanted = Some((id, request));
+            return id;
+        }
         self.0.pick(request.fallback(true))
     }
     fn take_answer(&self, id: craft::host::PickId) -> Option<craft::host::Picked> {
+        if id.0 > PICKER_TICKETS {
+            let mut picks = lock(&self.1);
+            let at = picks.answers.iter().position(|(a, _)| *a == id)?;
+            return Some(picks.answers.remove(at).1);
+        }
         self.0.take_answer(id)
     }
     fn forget(&self, id: craft::host::PickId) {
+        if id.0 > PICKER_TICKETS {
+            let mut picks = lock(&self.1);
+            picks.answers.retain(|(a, _)| *a != id);
+            if picks.wanted.as_ref().is_some_and(|(w, _)| *w == id) {
+                picks.wanted = None;
+            }
+            return;
+        }
         self.0.forget(id);
     }
     fn pending_pick(&self) -> Option<craft::host::PendingPick> {
+        if let Some((_, request)) = &lock(&self.1).wanted {
+            return Some(craft::host::PendingPick { request: request.clone(), sheet: false });
+        }
         self.0.pending_pick()
     }
     fn read(&self, path: &Path) -> Result<Vec<u8>, craft::host::FileError> {
@@ -136,7 +191,7 @@ impl craft::host::Files for InAppFiles {
 }
 
 /// Every service Hexcraft has on Android. `config` is the settings folder.
-pub fn android(wake: craft::dialogs::Wake, config: Option<PathBuf>) -> Services {
+pub fn android(wake: craft::dialogs::Wake, config: Option<PathBuf>, picks: SharedPicks) -> Services {
     let (files, file_panels) = craft::dialogs::service::FileService::new(wake);
     Services {
         import: Some(Box::new(|name: &str, bytes: &[u8], opts: &photocraft_io::ImportOptions| {
@@ -147,7 +202,7 @@ pub fn android(wake: craft::dialogs::Wake, config: Option<PathBuf>) -> Services 
             photocraft_io::export(doc, path, &opts).map(|r| (r.bytes, r.warnings)).map_err(|e| e.to_string())
         })),
         save_file: Some(Arc::new(save_file)),
-        files: Some(Arc::new(InAppFiles(files))),
+        files: Some(Arc::new(InAppFiles(files, picks))),
         file_panels: Some(file_panels),
         settings: Some(craft::settings::SettingsStore::open_with(photocraft_engine::prefs::store_options(config.as_deref()))),
         write: Some(Box::new(|path: &str, bytes: &[u8]| write_atomic(Path::new(path), bytes))),

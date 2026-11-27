@@ -32,9 +32,16 @@ rm -rf "$OUT/apk" && mkdir -p "$OUT/apk/lib/arm64-v8a"
 cp "$SO" "$OUT/apk/lib/arm64-v8a/libhexcraft.so"
 "$TOOLCHAIN/llvm-strip" --strip-unneeded "$OUT/apk/lib/arm64-v8a/libhexcraft.so"
 
+# The activity class (Java): the document picker and Open with / Share hand-over.
+rm -rf "$OUT/classes" "$OUT/dex" && mkdir -p "$OUT/classes" "$OUT/dex"
+javac -source 8 -target 8 -nowarn -Xlint:-options -classpath "$PLATFORM" -d "$OUT/classes" \
+  $(find "$ROOT/packaging/android/java" -name '*.java')
+"$BUILD_TOOLS/d8" --min-api "$API" --lib "$PLATFORM" --output "$OUT/dex" $(find "$OUT/classes" -name '*.class')
+
 "$BUILD_TOOLS/aapt2" compile --dir "$ROOT/packaging/android/res" -o "$OUT/res.zip"
 "$BUILD_TOOLS/aapt2" link -o "$OUT/base.apk" -I "$PLATFORM" --manifest "$ROOT/packaging/android/AndroidManifest.xml" "$OUT/res.zip"
 (cd "$OUT/apk" && zip -q -r "$OUT/base.apk" lib)
+(cd "$OUT/dex" && zip -q "$OUT/base.apk" classes.dex)
 "$BUILD_TOOLS/zipalign" -f -p 4 "$OUT/base.apk" "$OUT/aligned.apk"
 
 KEYSTORE="${KEYSTORE:-$OUT/debug.keystore}"

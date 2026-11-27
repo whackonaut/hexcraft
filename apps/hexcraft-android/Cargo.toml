@@ -31,6 +31,8 @@ log = { workspace = true }
 [target.'cfg(target_os = "android")'.dependencies]
 eframe = { workspace = true, features = ["wgpu", "android-native-activity"] }
 android_logger = "0.15"
+# Calls into HexcraftActivity (packaging/android/java): the document picker and Open with.
+jni = "0.21"
 # The NativeActivity handle `android_main` receives; the workspace patch points this at the same
 # winit fork eframe uses. Pinned exactly, as in apps/photocraft.
 winit = { version = "=0.30.13", default-features = false, features = ["android-native-activity"] }
