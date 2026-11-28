@@ -282,6 +282,8 @@ impl eframe::App for PhotocraftApp {
     /// Drain the platform's optional WinTab queue before the frame's input is processed.
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw_input: &mut egui::RawInput) {
         let frame_start = gpu_canvas::now_ms();
+        // An Alt held across Alt+Tab must not focus the menu bar (`alt_focus`).
+        crate::input::alt_focus::apply(ctx, raw_input);
         self.framework_before_input(ctx);
         #[cfg(not(target_arch = "wasm32"))]
         crate::text::installed_fonts::on_input(raw_input);

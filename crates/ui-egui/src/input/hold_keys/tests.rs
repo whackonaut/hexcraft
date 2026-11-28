@@ -844,3 +844,37 @@ fn space_after_an_alt_tap_or_f10_pans_and_opens_no_menu() {
         assert_eq!(h.state().ui.tool, Tool::Brush, "f10 {f10}, clicked {clicked}: the tool comes back");
     }
 }
+
+/// Alt+Tab, either way, is no lone Alt: the bar keeps no keyboard, so I picks the Eyedropper rather than opening the
+/// Image menu, and Ctrl+C, Ctrl+X and Ctrl+V reach the document (`input::alt_focus`).
+#[test]
+fn an_alt_held_across_a_window_switch_leaves_the_menu_bar_alone() {
+    for leaving in [false, true] {
+        let mut h = harness(Tool::Brush);
+        let p = screen(&h, 200.0, 150.0);
+        h.event(Event::PointerMoved(p));
+        h.run_steps(2);
+        if leaving {
+            // Alt down here, the Tab goes to the system and the window loses the focus; Alt comes up on the way back.
+            h.event(Event::ModifiersChanged(Modifiers::ALT));
+            h.run_steps(1);
+            h.event(Event::WindowFocused(false));
+            h.run_steps(1);
+            h.event(Event::WindowFocused(true));
+            h.event(Event::ModifiersChanged(Modifiers::NONE));
+        } else {
+            // Back into the window with Alt still held from the switch.
+            h.event(Event::WindowFocused(true));
+            h.event(Event::ModifiersChanged(Modifiers::ALT));
+            h.run_steps(1);
+            h.event(Event::ModifiersChanged(Modifiers::NONE));
+        }
+        h.run_steps(2);
+        assert!(!craft::ui::menu::bar::is_focused(&h.ctx), "leaving {leaving}: the keyboard stays off the bar");
+        tap(&mut h, Key::I, Modifiers::NONE);
+        h.run_steps(2);
+        assert!(!craft::ui::menu::bar::is_open(&h.ctx), "leaving {leaving}: I opens no menu");
+        assert_eq!(h.state().ui.tool, Tool::Eyedropper, "leaving {leaving}: I picks the Eyedropper");
+    }
+}
+
