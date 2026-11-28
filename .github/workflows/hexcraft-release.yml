@@ -8,9 +8,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to create or update (e.g. v0.23.1)"
+        description: "Release tag to create or update (e.g. v0.23.2)"
         required: true
-        default: "v0.23.1"
+        default: "v0.23.2"
 
 permissions:
   contents: write
